@@ -1,11 +1,11 @@
 {
   "private": true,
-  "version": "3.30.6",
+  "version": "3.30.7",
   "name": "nexaverse-sony-edition",
   "build": {
-    "artifactName": "NEXAVERSE-3.30.6-Setup.exe",
+    "artifactName": "NEXAVERSE-3.30.7-Setup.exe",
     "win": {
-      "icon": "D:\\NEXAVERSE\\Installer Builds\\nexa-anime-prepacked\\resources\\nexaverse-nexa-icon.ico",
+      "icon": "D:\\NEXAVERSE\\Installer Builds\\nexa-anime-prepacked-3307\\resources\\nexaverse-nexa-icon.ico",
       "target": [
         "nsis-web"
       ],
@@ -19,7 +19,7 @@
       "packElevateHelper": false
     },
     "directories": {
-      "output": "D:\\NEXAVERSE\\Installer Builds\\live-3306"
+      "output": "D:\\NEXAVERSE\\Installer Builds\\live-3307"
     },
     "appId": "com.nexaverse.sonyedition",
     "electronVersion": "40.10.6",
@@ -34,7 +34,7 @@
       "perMachine": false,
       "shortcutName": "NEXAVERSE",
       "packElevateHelper": false,
-      "appPackageUrl": "https://nexaverse-updates.tratreejordant.workers.dev/nexaverse-sony-edition-3.30.6-x64.nsis.7z"
+      "appPackageUrl": "https://nexaverse-updates.tratreejordant.workers.dev/nexaverse-sony-edition-3.30.7-x64.nsis.7z"
     }
   },
   "author": "NEXAVERSE",
