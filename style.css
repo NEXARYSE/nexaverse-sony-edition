@@ -56,7 +56,7 @@ body:has(#library:not([hidden])){overflow-y:hidden}#library:not([hidden]){height
 /* NBA 2K22 performance controls */
 .performance-checkbox{display:flex;align-items:center;gap:10px;margin-top:18px}
 .performance-checkbox input{width:auto}
-.symbol-wallpaper{inset:0;background-image:url('assets/welcome-winter-background.jpg');background-position:center;background-size:cover;animation:none;will-change:auto}
+.symbol-wallpaper{inset:0;background-image:url('assets/welcome-background.png');background-position:center;background-size:cover;animation:none;will-change:auto}
 .welcome-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s ease}
 .welcome-selected .welcome-snow{opacity:1}
 .welcome-snow i{position:absolute;left:var(--x);top:-12px;width:var(--size);height:var(--size);border-radius:50%;background:#fff;opacity:var(--alpha);animation:welcomeSnowfall var(--duration) linear infinite;animation-delay:var(--delay);animation-play-state:paused}
@@ -92,3 +92,62 @@ dialog.sony-settings-dialog{width:min(940px,88vw);padding:0;background:linear-gr
 .gta6-graphics-section{border:1px solid #455065;border-radius:12px;padding:12px 14px;margin:12px 0}.gta6-graphics-section summary{cursor:pointer;font-size:15px;color:#f4f7fc;font-weight:600}.gta6-graphics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px}.gta6-graphics-grid small{color:#acb8cc;font-size:11px;line-height:1.45}.gta6-graphics-section[open] summary{margin-bottom:8px}
 
 dialog:has(.gta6-graphics-section){width:min(780px,92vw);max-height:88vh;overflow:auto}
+.larp-setting-row{display:grid;grid-template-columns:minmax(180px,1fr) minmax(160px,1fr);align-items:center;gap:12px;margin:9px 0;color:#e8edf6}.larp-setting-row select{min-width:0;padding:9px;border:1px solid #455065;border-radius:8px;background:#101824;color:#f4f7fc}.larp-setting-row select:disabled{opacity:.55}.larp-settings h3{margin-top:20px;color:#f4f7fc}
+
+#storageDrive{max-width:115px;padding:3px 8px;color:#eef2ff;background:#182238;border:1px solid #66728a;border-radius:6px;font:inherit;font-size:12px;cursor:pointer}#storageDrive:focus-visible{outline:2px solid #9fb9ff;outline-offset:2px}
+
+.game-selected .game-dashboard>.gta-leaders{order:3;height:auto;min-height:142px;padding:16px 22px}.gta-leaders[hidden]{display:none!important}.gta-leaders .card-heading{margin-bottom:10px}.gta-leader-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:7px;align-items:center;padding:4px 0;font-size:12px}.gta-leader-rank{color:#a9baf7}.gta-leader-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gta-leader-time{color:#d9e2f5;font-variant-numeric:tabular-nums}.game-selected .game-dashboard{max-height:calc(100vh - 290px);overflow-y:auto;scrollbar-width:thin}
+
+.gta-playtime-refresh{border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer;padding:0 5px 0 0}.gta-playtime-refresh:disabled{opacity:.5;cursor:wait}.gta-playtime-refresh[hidden]{display:none}
+
+/* Keep the playtime and ranking cards readable in the scrollable dashboard. */
+.game-selected .game-dashboard > .card { flex-shrink: 0; }
+.game-selected .game-dashboard > .game-session-card { height: auto; min-height: 125px; }
+.game-session-card #gameLinkStatus { white-space: normal; overflow-wrap: anywhere; }
+.gta-leaders .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gta-leaders .gta-playtime-refresh { padding: 2px 4px; line-height: 1; }
+
+#gameFriendsCard .game-friends-empty{font-size:22px;font-weight:700}
+
+header nav .tab{font-weight:600}
+
+.donate-page{padding:48px 0 75px;max-width:680px}.donate-page h1{font-size:42px;font-weight:300;margin:18px 0}.donate-page p{font-size:16px;line-height:1.7;color:#b8c5d8}body:has(#donate:not([hidden])) .ambient:after{background:linear-gradient(#060b14bd,#0a101be8)}
+
+.donate-button{display:inline-flex;align-items:center;justify-content:center;min-width:240px;padding:18px 46px;margin-top:20px;border:1px solid #ffe69a;border-radius:999px;background:linear-gradient(135deg,#ffdf78,#d5a435);color:#241800;font-size:20px;font-weight:800;box-shadow:0 8px 28px #bf871c55;cursor:pointer}.donate-button:hover,.donate-button:focus-visible{background:linear-gradient(135deg,#ffebb0,#edbd4b);outline:2px solid #fff0b9;outline-offset:3px}
+
+.pandamart-action { background: #1769c2 !important; color: #fff !important; }
+.pandamart-action:hover, .pandamart-action:focus-visible { background: #2585e6 !important; }
+
+.vi-emotes-action { background: #e77412 !important; color: #fff !important; }
+.vi-emotes-action:hover, .vi-emotes-action:focus-visible { background: #f58c2a !important; }
+
+.nexa-update-progress{position:fixed;right:24px;bottom:24px;z-index:99999;padding:16px 20px;min-width:260px;background:#202d3d;color:#fff;border:1px solid #7790ab;border-radius:8px;box-shadow:0 8px 24px #0008}.nexa-update-progress-content{display:grid;gap:10px}.nexa-update-progress progress{width:100%;height:8px;accent-color:#63b7ff}
+
+/* GTA VI activity cards: keep player names and time readable at narrow widths. */
+.game-dashboard > .game-friends-card:has(.game-friends-empty.gta-leaders){height:auto;min-height:150px;overflow:visible}
+.game-friends-empty.gta-leaders{display:grid;gap:4px;margin:10px 0 4px}
+.game-friends-empty.gta-leaders > div{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:start;gap:10px;font-size:13px;line-height:1.25}
+.game-friends-empty.gta-leaders > div > span:first-child{min-width:0;overflow-wrap:anywhere;text-align:left}
+.game-friends-empty.gta-leaders > div > span:last-child{white-space:nowrap;text-align:right}
+#gtaPlayerCount{display:block;font-size:28px;font-weight:600;line-height:1.15;margin:8px 0 4px}
+.save-garage-action{background:linear-gradient(135deg,#fb4b9a,#d92a78)!important;color:#fff!important;border-color:#ff9dcb!important}
+.save-garage-action:hover,.save-garage-action:focus-visible{filter:brightness(1.12)}
+.ps-leaderboard{padding:38px 0 80px;max-width:1100px;margin:auto;color:#eef4ff}
+.ps-leaderboard-heading{display:flex;justify-content:space-between;align-items:center;gap:20px}.ps-leaderboard h1{font-size:42px;font-weight:300;margin:10px 0}.ps-leaderboard-heading p{color:#b9c8dc}.ps-leaderboard-heading button{padding:11px 20px;border:1px solid #95a9c4;border-radius:24px;color:#fff;background:#253348;cursor:pointer}
+.ps-leaderboard-columns,.ps-leaderboard-row{display:grid;grid-template-columns:65px minmax(0,1fr) minmax(90px,auto) minmax(85px,auto);gap:16px;align-items:center;padding:12px 18px}.ps-leaderboard-columns{color:#aabbd1;font-size:12px;text-transform:uppercase;letter-spacing:.08em}.ps-leaderboard-list{display:grid;gap:3px}.ps-leaderboard-row{background:#111c2ddd;border:1px solid #ffffff0b;border-radius:6px;min-height:58px}.ps-leaderboard-rank{color:#a7c6e9;font-weight:600}.ps-leaderboard-person{display:flex;align-items:center;gap:12px;min-width:0}.ps-leaderboard-avatar{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;background:#405770;overflow:hidden}.ps-leaderboard-avatar img{width:100%;height:100%;object-fit:cover}.ps-leaderboard-name{overflow-wrap:anywhere}.ps-leaderboard-score,.ps-leaderboard-trophies{white-space:nowrap;text-align:right}.ps-leaderboard-own{margin-top:28px;padding-top:10px;border-top:1px solid #ffffff35}.ps-leaderboard-own h2{font-size:18px;font-weight:400}.ps-leaderboard-own .ps-leaderboard-row{border-color:#78b4ff;background:#243954}
+@media(max-width:650px){.ps-leaderboard-columns,.ps-leaderboard-row{grid-template-columns:42px minmax(0,1fr) auto;gap:8px}.ps-leaderboard-trophies,.ps-leaderboard-columns span:last-child{display:none}}
+
+.ps-leaderboard{height:calc(100vh - 135px);min-height:400px;display:flex;flex-direction:column;padding-bottom:16px}.ps-leaderboard[hidden]{display:none}.ps-leaderboard-list{flex:1;min-height:0;max-height:610px;overflow-y:auto;padding-right:6px}.ps-leaderboard-own{flex:none;margin-top:8px;padding:8px 0 0;background:#0b1424}.ps-leaderboard-own h2{margin:0 0 7px}.ps-leaderboard-heading{flex:none}.ps-leaderboard-columns{flex:none}
+
+.library-game img:not([src]){display:none}.library-game .game-art-placeholder{display:grid;place-items:center;min-height:110px;background:#1b2940;color:#dceaff;font-size:20px;text-align:center;padding:14px}.app-tile:not(:has(img)){font-size:15px;text-align:center;padding:12px;overflow-wrap:anywhere}
+
+.ps-leaderboard-row.ps-leaderboard-top-three { color:#f2cd70; border-color:#d6a93b99; background:linear-gradient(100deg,#4c3918dd,#171d2ddd); }
+.ps-leaderboard-row.ps-leaderboard-top-three .ps-leaderboard-rank { color:#ffd873; }
+
+header nav .tab, header nav .tab.active { font-weight: 700; }
+
+header nav .tab, header nav .tab.active { color: #fff; }
+
+.gta6-rainbow-download { background: linear-gradient(100deg, #f43f5e, #f97316, #eab308, #22c55e, #06b6d4, #6366f1, #d946ef) !important; color: #fff !important; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+
+#gameTrophyCard[hidden]{display:none!important}

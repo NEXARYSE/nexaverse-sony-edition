@@ -9,12 +9,12 @@ const renderResolution=graphics.resolution;
 // Fingerprint of the user's supported local Xbox image. No game bytes are bundled.
 const REFERENCE = Object.freeze({name:'game_scarlett_master.exe', size:120181760,
   sha256:'e95020b2fa4a721db3df59fdecf75621730ac559d8835252f6c3b658d5a08993'});
-function create({runtimeRoot, appData, reference = REFERENCE, probeGraphics}) {
+function create({runtimeRoot, appData, localAppData = process.env.LOCALAPPDATA, reference = REFERENCE, probeGraphics, probeVram}) {
   let hardwareProbe;
   const checked = new Map();
-  const executable = () => path.join(runtimeRoot, 'NEXA GTA.exe');
-  const required = ['NEXA GTA.exe','NEXA GTA Core.exe','NEXA GTA.ico','dxil/dxil.dll','dxil/dxcompiler.dll'];
-  async function runtimeReady() { for (const name of required) await fs.access(path.join(runtimeRoot,name)); }
+  const currentRose = () => require('./rose-paths.cjs').paths(appData);
+  const roseExecutable = () => currentRose().exe;
+  const executable = roseExecutable;
   async function validateExecutable(file, {force = false} = {}) {
     if (typeof file !== 'string' || !path.isAbsolute(file) || path.basename(file).toLowerCase() !== reference.name)
       throw Error('Select the supported GTA VI Xbox game_scarlett_master.exe.');
@@ -43,121 +43,82 @@ function create({runtimeRoot, appData, reference = REFERENCE, probeGraphics}) {
     checked.clear(); checked.set(key,real);
     return real;
   }
-  async function graphicsCapabilities(){
-    let manifest={};try{manifest=JSON.parse(await fs.readFile(path.join(runtimeRoot,'graphics-capabilities.json'),'utf8'));}catch{}
-    const directory=path.join(runtimeRoot,'streamline');
-    let installed=true;for(const name of ['sl.interposer.dll','sl.common.dll','sl.dlss.dll','nvngx_dlss.dll'])try{await fs.access(path.join(directory,name))}catch{installed=false}
-    let fg=installed;for(const name of ['sl.dlss_g.dll','sl.reflex.dll','sl.pcl.dll','nvngx_dlssg.dll'])try{await fs.access(path.join(directory,name))}catch{fg=false}
-    let hardware={dlss:false,frameGeneration:false};
-    if(manifest.streamline===true&&installed){
-      hardwareProbe ||= (probeGraphics?probeGraphics(directory):new Promise(resolve=>{
-        const env={...process.env};for(const key of Object.keys(env))if(key.startsWith('VICTORY_'))delete env[key];
-        Object.assign(env,{VICTORY_STREAMLINE_DIR:directory,VICTORY_LOG:'warn'});
-        require('node:child_process').execFile(path.join(runtimeRoot,'NEXA GTA Core.exe'),['upscaler-check'],{cwd:runtimeRoot,env,windowsHide:true,timeout:20000,maxBuffer:2*1024*1024},(error,stdout,stderr)=>{
-          const text=String(stdout)+' '+String(stderr);resolve({dlss:!error&&/DLSS supported/.test(text),frameGeneration:!error&&/frame generation supported/.test(text)});
-        });
-      })).catch(()=>({dlss:false,frameGeneration:false}));
-      hardware=await hardwareProbe;
-    }
-    return {dlss:manifest.streamline===true&&installed&&hardware.dlss,frameGeneration:manifest.frameGeneration===true&&fg&&hardware.frameGeneration,vSync:manifest.vSync===true,hdr:false,directory};
-  }
+  async function graphicsCapabilities(){return {dlss:false,frameGeneration:false,vSync:false,hdr:false};}
   async function libraryState(game) {
     try {
+      const roseRoot=currentRose().root;
       const file=await validateExecutable(game.gtaXboxExecutable);
-      await runtimeReady();
-      return {exe:executable(),gtaLinked:true,gtaXboxExecutable:file,gtaLinkError:'',gtaBackend:'victory',gtaSoftwareRenderer:false,gtaRenderResolution:renderResolution(game.gtaRenderResolution),gtaGraphics:graphics.normalize(game.gtaGraphics),gtaGraphicsCapabilities:await graphicsCapabilities()};
+      for(const item of ['ROSE-runtime.exe','ROSE.exe','shader-replace','D3D12/D3D12Core.dll'])await fs.access(path.join(roseRoot,item));
+      return {exe:roseExecutable(),gtaLinked:true,gtaXboxExecutable:file,gtaLinkError:'',gtaBackend:'rose',gtaSoftwareRenderer:false,gtaRenderResolution:renderResolution(game.gtaRenderResolution),gtaGraphics:graphics.normalize(game.gtaGraphics),gtaGraphicsCapabilities:await graphicsCapabilities()};
     } catch(error) {
       return {exe:undefined,gtaLinked:false,gtaLinkError:game.gtaXboxExecutable?error.message:'',gtaRenderResolution:renderResolution(game.gtaRenderResolution),gtaGraphics:graphics.normalize(game.gtaGraphics),gtaGraphicsCapabilities:await graphicsCapabilities()};
     }
   }
-  async function prepareStorage(env,settings) {
-    // Optional local storage preference survives updates and is never bundled.
-    try {
-      const location=JSON.parse(await fs.readFile(path.join(appData,'NEXA GTA','7900-storage.json'),'utf8'));
-      if (!path.isAbsolute(location.cacheDir)||!path.isAbsolute(location.dataDir)) throw Error('Invalid GTA storage paths.');
-      env.VICTORY_CACHE_DIR=location.cacheDir;env.VICTORY_DATA_DIR=location.dataDir;
-    } catch(error) { if(error.code!=='ENOENT') throw error; }
-    await fs.mkdir(env.VICTORY_CACHE_DIR,{recursive:true});
-    const file=path.join(env.VICTORY_DATA_DIR,'7952987A','storage','settings','settings.xml');
-    await fs.mkdir(path.dirname(file),{recursive:true});
-    let defaults=await fs.readFile(path.join(__dirname,'gta6-graphics-defaults.xml'),'utf8');
-    const values=graphics.xmlValues(settings);
-    for(const [name,value] of Object.entries(values)) defaults=defaults.replace(new RegExp('(<'+name+'\\s+value=")[^"]*("\\s*/>)','g'),(_,a,b)=>a+value+b);
-    const [defaultWidth,defaultHeight]=env.VICTORY_DISPLAY_MODE.split('x');
-    defaults=defaults.replace(/(<resolutionFullscreen\b[^>]*>)([\s\S]*?)(<\/resolutionFullscreen>)/g,(_,open,body,close)=>open+body.replace(/(<width\s+value=")[^"]*("\s*\/>)/g,(_,a,b)=>a+defaultWidth+b).replace(/(<height\s+value=")[^"]*("\s*\/>)/g,(_,a,b)=>a+defaultHeight+b)+close);
-    try {
-      let current=await fs.readFile(file,'utf8');const original=current;
-      for(const name of Object.keys(values)) {
-        const expression=new RegExp('(<'+name+'\\s+value=")[^"]*("\\s*/>)','g');
-        const value=defaults.match(new RegExp('<'+name+'\\s+value="([^"]*)"'))?.[1];
-        if(value!==undefined)current=current.replace(expression,(_,before,after)=>before+value+after);
-      }
-      // Stored output dimensions must agree with the console display mode.
-      // Internal rendering is controlled separately by VICTORY_RENDER_SCALE.
-      const [width,height]=env.VICTORY_DISPLAY_MODE.split('x');
-      current=current.replace(/(<resolutionFullscreen\b[^>]*>)([\s\S]*?)(<\/resolutionFullscreen>)/g,(_,open,body,close)=>
-        open+body.replace(/(<width\s+value=")[^"]*("\s*\/>)/g,(_,a,b)=>a+width+b)
-          .replace(/(<height\s+value=")[^"]*("\s*\/>)/g,(_,a,b)=>a+height+b)+close);
-      if(current!==original) {
-        try {await fs.writeFile(file+'.before-0.1.89',original,{flag:'wx'});}catch(error){if(error.code!=='EEXIST')throw error;}
-        const temporary=file+'.0.1.89.tmp';await fs.writeFile(temporary,current);await fs.rename(temporary,file);
-      }
-    } catch(error) {
-      if(error.code!=='ENOENT')throw error;
-      await fs.writeFile(file,defaults,{flag:'wx'});
-    }
-  }
-  async function launchPlan(game) {
+  async function launchPlan(game, {sixm=false} = {}) {
     if (game?.id !== GAME_ID) throw Error('NEXA GTA is restricted to GTA VI.');
     const file=await validateExecutable(game.gtaXboxExecutable,{force:true});
-    await runtimeReady();
-    const env={...process.env};
-    // Use a repeatable hardware profile rather than inherited shader experiments.
-    for (const key of Object.keys(env)) if (/^(VICTORY_|NEXA_|XCL_|LEONIDA_|XV_)/.test(key)) delete env[key];
-    env.NEXA_GTA_PRESENTATION='1'; env.NEXA_GTA_BACKEND='victory';
-    env.NEXA_LAUNCHER_VERSION=require('./package.json').version;
-    env.VICTORY_GAME_DIR=path.dirname(file);
-    env.VICTORY_CACHE_DIR=path.join(appData,'NEXA GTA','victory','cache');
-    env.VICTORY_DATA_DIR=path.join(appData,'NEXA GTA','victory','data');
-    env.VICTORY_NEXA='1';
-    Object.assign(env, require('./gta6-profile.json'));
-    // Keep 1080p output; the 720p profile uses the title's temporal upscaler.
-    const settings=graphics.normalize(game.gtaGraphics);
-    const rendering=RENDER_RESOLUTIONS[renderResolution(game.gtaRenderResolution)];
-    env.VICTORY_DISPLAY_MODE=rendering.output;
-    env.VICTORY_OUTPUT=env.VICTORY_DISPLAY_MODE;
-    env.VICTORY_OWN_UPSCALER='1';
-    env.VICTORY_RENDER_SCALE=rendering.scale;
-    env.VICTORY_VSYNC=settings.vSync;
-    const wantsDLSS=settings.upscaler==='dlss'||settings.frameGeneration==='2x';
-    env.VICTORY_DLSS='0';env.VICTORY_FRAMEGEN='0';
-    if(wantsDLSS){
-      const capabilities=await graphicsCapabilities();
-      if(!capabilities.dlss)throw Error('NVIDIA DLSS is not installed for this runtime. Keep Game temporal selected until setup is available.');
-      env.VICTORY_STREAMLINE_DIR=capabilities.directory;
-      env.VICTORY_DLSS='1';env.VICTORY_STREAMLINE_PRESENT='1';env.VICTORY_DLSS_MODE=rendering.native?'dlaa':settings.dlssMode;
-      if(settings.frameGeneration==='2x'){if(!capabilities.frameGeneration)throw Error('Update the GTA VI runtime to use frame generation.');env.VICTORY_FRAMEGEN='1';env.VICTORY_FRAMEGEN_X='2';env.VICTORY_TEXTURE_ROOM_PERCENT='80';}
-      delete env.VICTORY_OWN_UPSCALER;delete env.VICTORY_RENDER_SCALE;
+    const rosePaths=currentRose(),roseRoot=rosePaths.root;
+    if(game.gtaRuntime==='rose'){
+      for(const item of ['ROSE-runtime.exe','ROSE.exe','shader-replace','D3D12/D3D12Core.dll'])await fs.access(path.join(roseRoot,item));
+      const selected=['menyoo','viemotes'].includes(game.gtaModMenu)?game.gtaModMenu:'off';
+      const viEmotes=require('./gta6-vi-emotes.cjs'),viEmotesResource=path.join(path.dirname(runtimeRoot),'vi-emotes-v1.1.1');
+      await viEmotes.prepare(roseRoot,viEmotesResource,false);
+      if(!sixm || selected==='menyoo') await require('./gta6-optiscaler.cjs').deactivate(roseRoot);
+      const menyoo=require('./gta6-menyoo.cjs');
+      if(['menyoo','both'].includes(selected)){
+        const current=await menyoo.status(roseRoot);
+        if(!current.installed){if(current.active||current.disabled)throw Error('An unrecognized DXGI file is installed; cannot safely enable Menyoo.');const payload=await fs.readFile(path.join(__dirname,'assets','menyoo-v3.3.0.dll'));if(createHash('sha256').update(payload).digest('hex')!=='db6cc115088639d110e09212f567ccba3323722246f4a6ed9b6326685f01882e')throw Error('The bundled Menyoo update did not pass verification.');await fs.writeFile(path.join(roseRoot,'dxgi.nexaverse-disabled.dll'),payload,{flag:'wx'})}
+        const menuData=require('./copy-packaged-dir.cjs'),menuSource=path.join(__dirname,'assets','nexaverse-menyooStuff'),menuTarget=path.join(roseRoot,'menyooStuff');try{await fs.access(menuTarget)}catch(e){if(e.code!=='ENOENT')throw e;await menuData.install(menuSource,menuTarget)}await menuData.repair(menuSource,menuTarget)
+      }
+      if(!sixm || selected==='menyoo' || (await menyoo.status(roseRoot)).installed)
+        await menyoo.prepare(roseRoot,selected==='menyoo');
+      
+      
+      if(!sixm) await viEmotes.prepare(roseRoot,viEmotesResource,selected==='viemotes');
+      if(!sixm){
+        const opti=require('./gta6-optiscaler.cjs');
+        if(game.gtaOptiscalerEnabled===true){
+          if(['menyoo','both'].includes(selected))throw Error('Turn Menyoo off before enabling OptiScaler.');
+          await opti.activate(roseRoot,path.join(appData,'NEXA GTA','optiscaler-source'),path.join(roseRoot,'streamline'));
+        }
+      }
+      const env={...process.env};
+      for(const key of Object.keys(env))if(/^(LARP_|VICTORY_|XCL_|LEONIDA_)/.test(key))delete env[key];
+      const launch=rosePaths.config.launch||{};
+      env.LARP_RT='hardware';
+      if(typeof launch.resolution==='string'&&launch.resolution!=='default')env.LARP_RESOLUTION=launch.resolution;
+      env.LARP_ULTRAWIDE=launch.ultrawide?'1':'0';
+      if(launch.perfOverlay)env.LARP_PERF_OVERLAY='1';
+      if(launch.hidePipelineBanner)env.LARP_HIDE_PIPELINE_BANNER='1';
+      if(launch.lazyPipelines)env.LARP_LAZY_PIPELINES='1';
+      if(launch.subrenderWorkers>0)env.LARP_SUBRENDER_WORKERS=String(launch.subrenderWorkers);
+      if(launch.dlssPreset&&launch.dlssPreset!=='default')env.LARP_DLSS_PRESET=launch.dlssPreset;
+      if(launch.gameLanguage&&launch.gameLanguage!=='auto')env.LARP_GAME_LANGUAGE=launch.gameLanguage;
+      if(launch.vsync)env.LARP_VSYNC='1';if(launch.allowTearing===false)env.LARP_NO_TEARING='1';
+      if(launch.asyncCompute===false)env.LARP_ASYNC_COMPUTE='0';
+      if(launch.weatherFix)env.LARP_WEATHER_FIX='1';if(launch.rainFix)env.LARP_RAIN_FIX='1';
+      if(launch.dsTriggers===false)env.LARP_DS_TRIGGERS='0';if(launch.dsHaptics===false)env.LARP_DS_HAPTICS='0';
+      if(rosePaths.config.paths?.bindings)env.LARP_MNK_BINDINGS=rosePaths.config.paths.bindings;
+      const owned=[launch.ultimateEdition?'9PN4LLBR8RCH':'',launch.viceCityPack?'9PLVSSH8849X':''].filter(Boolean);if(owned.length)env.LARP_OWNED=owned.join(',');
+      env.LARP_DATA_DIR=rosePaths.data;env.LARP_CACHE_DIR=rosePaths.cache;env.LARP_OVERLAY_THEME='ember;bg=#170a12;bg-elevated=#24101c;surface=#301522;surface-hover=#452033;border=#593043;border-strong=#8a4a64;fg=#fff1f4;fg-muted=#d3aebc;fg-subtle=#ae8595;accent=#dfa691;accent-fg=#210915;ok=#4ade80;warn=#efd09f;danger=#f87171';
+      for(const [key,part] of [['LARP_DLSS_PATH','dlss'],['LARP_STREAMLINE_DIR','streamline'],['LARP_FSR_PATH','fsr'],['LARP_XESS_PATH','xess']]){try{await fs.access(path.join(roseRoot,part));env[key]=path.join(roseRoot,part)}catch(e){if(e.code!=='ENOENT')throw e}}
+      await fs.mkdir(env.LARP_DATA_DIR,{recursive:true});await fs.mkdir(env.LARP_CACHE_DIR,{recursive:true});
+      const roseOptions=await require('./rose-settings.cjs').read(path.join(env.LARP_DATA_DIR,'7952987A','settings.ini'));
+      if(roseOptions.resolution&&roseOptions.resolution!=='default')env.LARP_RESOLUTION=roseOptions.resolution;
+      if(roseOptions.ultrawide==='on'||roseOptions.ultrawide==='off')env.LARP_ULTRAWIDE=roseOptions.ultrawide==='on'?'1':'0';
+      if(!sixm && game.gtaNexaAnimeEnabled===true){
+        if(game.gtaRoseLaunchMode==='native')throw Error('NEXA ANIME requires Launch through NEXAVERSE. Change the ROSE launch option in GTA VI settings.');
+        const anime=await require('./nexa-anime.cjs').prepare(appData,roseRoot,env);
+        return {exe:anime.exe,args:['run',file,'--execute','--console',game.gtaConsoleProfile==='series-x'?'series-x':'series-s'],cwd:anime.cwd,env,windowsHide:false};
+      }
+      if(!sixm && game.gtaRoseLaunchMode==='native'){
+        // ROSE owns its own configuration. Do not overwrite settings held by an open ROSE window.
+        return {exe:rosePaths.launcher,args:[],cwd:roseRoot,env,windowsHide:false,roseLauncher:true};
+      }
+      return {exe:roseExecutable(),args:['run',file,'--execute','--console',game.gtaConsoleProfile==='series-x'?'series-x':'series-s'],cwd:roseRoot,env,windowsHide:false};
     }
-    await prepareStorage(env,settings);
-    env.VICTORY_MEMORY_MAP='0';
-    env.NEXA_GTA_ICON=path.join(runtimeRoot,'NEXA GTA.ico');
-    env.VICTORY_DXIL=path.join(runtimeRoot,'dxil','dxil.dll');
-    // Physical keyboard/mouse bindings remain in the VIctory runtime. These
-    // are test automation and obsolete renderer settings, never normal input.
-    for(const key of Object.keys(env)) if(key.startsWith('XCL_')||key.startsWith('LEONIDA_'))delete env[key];
-    for(const key of ['NEXA_GRAPHICS','VICTORY_D3D12_WARP','VICTORY_KEYS','VICTORY_CAPTURE','VICTORY_CAPTURE_FRAMES','VICTORY_D3D12_GBV','NEXA_PIPELINE_TRACE','NEXA_SHADER_CAPTURE','NEXA_NATIVE_GRAPHICS_CAPTURE','XV_INPUT_PRESS'])delete env[key];
-    return {exe:executable(),args:[file],cwd:runtimeRoot,env,windowsHide:false};
+    throw Error('Only the ROSE runtime is available.');
   }
-  async function saveFolder(){
-    let dataDir=path.join(appData,'NEXA GTA','victory','data');
-    try{
-      const location=JSON.parse(await fs.readFile(path.join(appData,'NEXA GTA','7900-storage.json'),'utf8'));
-      if(!path.isAbsolute(location.dataDir))throw Error('Invalid GTA storage paths.');
-      dataDir=location.dataDir;
-    }catch(error){if(error.code!=='ENOENT')throw error;}
-    return path.join(dataDir,'7952987A','saves');
-  }
-  return {executable,validateExecutable,libraryState,launchPlan,graphicsCapabilities,saveFolder};
+  return {executable,validateExecutable,libraryState,launchPlan,graphicsCapabilities};
 }
 module.exports={GAME_ID,REFERENCE,RENDER_RESOLUTIONS,renderResolution,create};

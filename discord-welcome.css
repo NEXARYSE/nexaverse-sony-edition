@@ -45,3 +45,6 @@
 .nexa-welcome-browser button{border:1px solid #d7c89f70;border-radius:8px;padding:10px 14px;background:#171923;font-size:14px}
 .nexa-welcome-browser button:focus-visible,.nexa-welcome-browser button:hover{outline:1px solid #e7c587;background:#30313b}
 .nexa-welcome:has(.nexa-welcome-browser:not([hidden])) .nexa-welcome-quit{visibility:hidden}
+.nexa-welcome-hint{right:auto;left:6%;display:flex;gap:18px;align-items:center;color:#fff;font-size:14px}.welcome-hint-group{display:inline-flex;gap:7px;align-items:center}.welcome-hint-group b{width:19px;height:19px;display:inline-grid;place-items:center;border-radius:50%;font-size:12px;line-height:1;font-weight:700;color:white}.welcome-hint-a{background:#64b724}.welcome-hint-b{background:#d6332d}
+
+.welcome-hint-a,.welcome-hint-b{background:transparent!important;border:1px solid #a9cce9;color:#dcefff!important;font-size:16px!important}

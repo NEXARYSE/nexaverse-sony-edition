@@ -2,6 +2,8 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 
 const titles = new Set([
+  'super-mario-bros-wonder',
+  'just-dance-2022',
   'super-smash-bros-ultimate',
   'zelda-breath-of-the-wild',
   'zelda-tears-of-the-kingdom',

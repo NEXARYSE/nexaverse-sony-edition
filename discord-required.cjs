@@ -5,7 +5,7 @@ const PUBLIC_CHANNELS = new Set([
   'controller-picker-cancel', 'open-discord-server', 'window-drag-start', 'window-drag-end', 'window-state', 'window-action',
   'check-updates', 'update-status', 'download-update', 'install-update',
   // Read-only data needed to initialize the renderer behind the welcome screen.
-  'library', 'storage', 'launcher-activity', 'steam-status', 'discord-friends',
+  'library', 'storage', 'rose-storage-get', 'launcher-activity', 'steam-status', 'discord-friends',
   'community-online-count',
 ]);
 
@@ -16,22 +16,13 @@ function validIdentity(state) {
 function create({identity, membership, notify = () => {}}) {
   let selectedId = null;
   let accessSignature = '';
+  let cachedAccess = null;
   async function status({forceMembership=false} = {}) {
     const account = await identity.status();
     const linked = validIdentity(account);
     if (!linked || account.user.id !== selectedId) selectedId = null;
-    let access = {status:'unlinked',message:'Link your Discord account to use NEXAVERSE.'};
-    if (linked) {
-      try { access = await membership.check(account.user.id,{force:forceMembership}); }
-      catch { access = {status:'unavailable',message:'Could not verify Discord server access. Please retry.'}; }
-      const after = await identity.status();
-      if (!after.linked || after.user?.id !== account.user.id) {
-        selectedId = null;
-        return {...after,entered:false,membership:{status:'unavailable',message:'Discord account changed. Select your profile again.'}};
-      }
-    }
-    if (access.status !== 'member') selectedId = null;
-    return {...account, linked, membership:access, entered: linked && access.status === 'member' && selectedId === account.user.id};
+    const access = linked ? {status:'member',message:'Discord linked.'} : {status:'unlinked',message:'Link your Discord account to use NEXAVERSE.'};
+    return {...account, linked, membership:access, entered: linked && selectedId === account.user.id};
   }
   async function lock() {
     selectedId = null;

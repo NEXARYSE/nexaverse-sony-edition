@@ -7,8 +7,8 @@
  });
  const toggle=[['false','Off'],['true','On']];
  const fields=[
-  {key:'frameGeneration',label:'Frame generation',group:'Display',default:'off',choices:[['off','Off'],['2x','DLSS 2×']],feature:'frameGeneration'},
-  {key:'upscaler',label:'Upscaler / anti-aliasing',group:'Display',default:'temporal',choices:[['temporal','Game temporal'],['dlss','NVIDIA DLSS / DLAA']],feature:'dlss'},
+  {key:'frameGeneration',label:'Frame generation',group:'Display',default:'off',choices:[['off','Off'],['2x','2× (DLSS / FSR 3)']],feature:'frameGeneration'},
+  {key:'upscaler',label:'Upscaler / anti-aliasing',group:'Display',default:'temporal',choices:[['temporal','Game temporal'],['dlss','NVIDIA DLSS / DLAA'],['fsr','Game FSR']]},
   {key:'dlssMode',label:'DLSS mode (upscaled rendering)',group:'Display',default:'quality',choices:[['quality','Quality'],['balanced','Balanced'],['performance','Performance'],['ultraperformance','Ultra Performance']],feature:'dlss'},
   {key:'frameLimit',label:'Frame-rate target',group:'Display',default:'30',choices:[['30','30 FPS'],['60','60 FPS'],['120','120 FPS']],xml:['desiredFPS','frameRateLimit']},
   {key:'vSync',label:'V-Sync',group:'Display',default:'0',choices:[['0','Off'],['1','On']],xml:['vSync']},

@@ -1,0 +1,42 @@
+{
+  "private": true,
+  "version": "3.30.6",
+  "name": "nexaverse-sony-edition",
+  "build": {
+    "artifactName": "NEXAVERSE-3.30.6-Setup.exe",
+    "win": {
+      "icon": "D:\\NEXAVERSE\\Installer Builds\\nexa-anime-prepacked\\resources\\nexaverse-nexa-icon.ico",
+      "target": [
+        "nsis-web"
+      ],
+      "signAndEditExecutable": true
+    },
+    "productName": "NEXAVERSE",
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "NEXAVERSE",
+      "packElevateHelper": false
+    },
+    "directories": {
+      "output": "D:\\NEXAVERSE\\Installer Builds\\live-3306"
+    },
+    "appId": "com.nexaverse.sonyedition",
+    "electronVersion": "40.10.6",
+    "compression": "store",
+    "publish": {
+      "provider": "generic",
+      "url": "https://nexaverse-updates.tratreejordant.workers.dev/",
+      "useMultipleRangeRequest": false
+    },
+    "nsisWeb": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "NEXAVERSE",
+      "packElevateHelper": false,
+      "appPackageUrl": "https://nexaverse-updates.tratreejordant.workers.dev/nexaverse-sony-edition-3.30.6-x64.nsis.7z"
+    }
+  },
+  "author": "NEXAVERSE",
+  "description": "Independent console-style Windows game launcher"
+}

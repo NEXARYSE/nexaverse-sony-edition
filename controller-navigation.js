@@ -134,7 +134,7 @@
       if(overlay)return;
       const welcome=doc.getElementById('nexaWelcome');if(welcome&&!welcome.hidden)return;
       const root=scope();let list;
-      if(root===doc.body)list=[...doc.querySelectorAll('header .tab[data-page]')].filter(visible);
+      if(root===doc.body)list=[...doc.querySelectorAll('header .tab[data-page],header .tab.x360-extra-tab')].filter(visible);
       else list=[...root.querySelectorAll('[role="tab"],.profile-tabs button')].filter(visible);
       if(!list.length)return;
       const index=list.findIndex(b=>b.classList.contains('active')||b.classList.contains('selected')||b.getAttribute('aria-selected')==='true');
@@ -164,6 +164,7 @@
       if(overlay){if(name==='details')overlay.backspace?.();if(name==='menu')closeOverlay(true);return;}
       const welcome=doc.getElementById('nexaWelcome');
       if(welcome&&!welcome.hidden){if(name==='menu')clickVisible('[data-welcome-quit]');if(name==='details')clickVisible('[data-welcome-link]');return;}
+      if(['details','search'].includes(name)){const event=new win.CustomEvent('nexaverse-controller-action',{detail:name,cancelable:true});if(!win.dispatchEvent(event))return;}
       if(name==='menu')clickVisible('#settings');if(name==='details')clickVisible('#details');if(name==='search')clickVisible('#search');if(name==='profile')clickVisible('#profile');
     }
     function scroll(value,dt){

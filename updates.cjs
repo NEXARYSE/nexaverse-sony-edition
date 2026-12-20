@@ -1,4 +1,6 @@
 const {app}=require('electron');
+const fs=require('node:fs'),path=require('node:path');
+const markerPath=()=>path.join(app.getPath('userData'),'pending-launcher-update.json');
 const version=require('./package.json').version;
 let updater,checking=null,downloading=null,installing=null,started=false,restartAt=null,restartTimer=null;
 let options={canInstall:()=>true,beforeInstall:async()=>{},onState:()=>{}};
@@ -15,7 +17,7 @@ function client(){
   download().catch(()=>failure('Download failed. The launcher will retry automatically.'));
  });
  updater.on('update-not-available',()=>set({status:'current',message:'You’re up to date · '+version}));
- updater.on('download-progress',p=>{const percent=Math.max(0,Math.min(100,Number(p.percent)||0));set({status:'downloading',progress:percent,message:'Downloading update · '+Math.floor(percent)+'%'})});
+ updater.on('download-progress',p=>{const raw=Number(p.percent);if(!Number.isFinite(raw)){set({status:'downloading',progress:null,message:'Downloading update…'});return}const percent=Math.max(0,Math.min(99,raw));const phase=p.updatePhase==='installer'?'Downloading update installer':p.updatePhase==='package'?'Downloading update package':'Downloading update';set({status:'downloading',progress:percent,message:phase+' · '+Math.floor(percent)+'%'})});
  updater.on('update-downloaded',()=>{
   set({status:'ready',progress:100,message:'Update downloaded. Preparing automatic restart…'});
   if(!restartTimer){restartTimer=setInterval(pulse,1000);restartTimer.unref()}
@@ -56,12 +58,14 @@ async function install(){
  installing=Promise.resolve().then(async()=>{
   await options.beforeInstall();
   const reason=blockedReason();if(reason){restartAt=null;set({status:'waiting',restartIn:null,message:'Update downloaded. '+reason});return}
+  const helper=client().downloadedUpdateHelper;await require('./update-preflight.cjs').check({installDir:path.dirname(process.execPath),installer:helper?.file,packageFile:helper?.packageFile,packageExpected:Boolean(helper?.fileInfo?.packageInfo)});
+  if(state.availableVersion)fs.writeFileSync(markerPath(),JSON.stringify({from:version,to:state.availableVersion}),'utf8');
   client().quitAndInstall(true,true);
- }).catch(()=>failure('The update could not be installed. The launcher will retry automatically.'));
+ }).catch(error=>failure(error?.message||'The update could not be installed. The launcher will retry automatically.'));
  try{await installing}finally{installing=null}
 }
 function start(config={}){
- options={...options,...config};if(started||!app.isPackaged)return;started=true;try{client()}catch{updater=undefined;failure('The update service could not start. Reinstall the current launcher to repair it.');return}
+ options={...options,...config};if(started||!app.isPackaged)return;started=true;try{const marker=JSON.parse(fs.readFileSync(markerPath(),'utf8'));if(marker.to===version){fs.unlinkSync(markerPath());set({status:'updated',message:'Update installed · NEXAVERSE '+version+' is ready.',progress:100})}}catch{}try{client()}catch{updater=undefined;failure('The update service could not start. Reinstall the current launcher to repair it.');return}
  const first=setTimeout(()=>check(),10000);first.unref();
  const repeat=setInterval(()=>check(),300000);repeat.unref();
 }

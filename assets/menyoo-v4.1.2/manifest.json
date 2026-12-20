@@ -1,0 +1,77 @@
+[
+  {
+    "path": "keybinds.example.ini",
+    "oldSha256": null,
+    "newSha256": "e6ebbb49edd116cf42b1051c9f6a3163c74a42a5eb29ed54ccf78cd53bd3ea80"
+  },
+  {
+    "path": "languages/en-US.json",
+    "oldSha256": "ccc3d508436959c24d13c806ea60bd37ab1de418b1a0a8491a3dc80618b3f26b",
+    "newSha256": "a987c2eabaa2be979cbdf467385e4b140b3403926272f510dc51de395c77f6c8"
+  },
+  {
+    "path": "languages/es-ES.json",
+    "oldSha256": "ae9533e84aca6be80a1e332c6fbbe66710cd0b0d811312c24e5df96323566598",
+    "newSha256": "8b018bf5f8b9f8046b963e668e6fd1fe1cf33f48de8af2f33cc4efd1992dd6af"
+  },
+  {
+    "path": "languages/fr-FR.json",
+    "oldSha256": "646b3e9bf7a9e34dd513f8b5d5e475613a51ab8539abb10002fe41e518f76678",
+    "newSha256": "736f623f563823beec92db4cf5b8ab7a8b8343f36ea852579655b637bc2ddd4f"
+  },
+  {
+    "path": "languages/it-IT.json",
+    "oldSha256": null,
+    "newSha256": "5d983d912cc613132988d51c2481936618151f433903ff9236f7693bb61ae178"
+  },
+  {
+    "path": "languages/pt-BR.json",
+    "oldSha256": "ff56fed441c40bdf8f069d62315442c87a2fd74e058f88d8ae18d57bd339ac01",
+    "newSha256": "fcf66c9deda293da9680ff2a3c057bd1cb4fe1de3362a02fab4ed8a9ce90ad41"
+  },
+  {
+    "path": "languages/README.txt",
+    "oldSha256": "18e8b60ad729d9c60d158bb1ebde89ea42cb47675d13340a07af188348302e38",
+    "newSha256": "18e8b60ad729d9c60d158bb1ebde89ea42cb47675d13340a07af188348302e38"
+  },
+  {
+    "path": "languages/ru-RU.json",
+    "oldSha256": null,
+    "newSha256": "cbf659f2109beb30278ce4917b98e3672dbc4c3310050ab8565a505a4a737c51"
+  },
+  {
+    "path": "languages/tr-TR.json",
+    "oldSha256": "aaf8b18aa3cb6b3e6cfdc26b7d41d60a733b498ab7209c278d64bbb663bcce1c",
+    "newSha256": "61b93e09537a51db5b73e81f0c0396905c56b46b5a65a05f86d6b870140c750e"
+  },
+  {
+    "path": "languages/zh-CN.json",
+    "oldSha256": "688a1bb122cfd2744517481232c6ed87ce050a15637aaead5ba277dfb9d7270e",
+    "newSha256": "4e6ffc3a8447713ec986110c2e25a359e68e817326db5ffd83a0d4b4e99d4010"
+  },
+  {
+    "path": "names.example.json",
+    "oldSha256": "b7a24e67fb3fe7127b870dee3196284762900964073c4a74acea53d175d442dc",
+    "newSha256": "b7a24e67fb3fe7127b870dee3196284762900964073c4a74acea53d175d442dc"
+  },
+  {
+    "path": "names.json",
+    "oldSha256": "44c705ea8bd599cbacff50ebd12a2c8519d010ff6d40b61991384f8a905eb44f",
+    "newSha256": "f2699139de31722d1c10a4e563bf9567c43e0d19e100effa5b5259c5346c421a"
+  },
+  {
+    "path": "rvas.example.json",
+    "oldSha256": "1938c71d78560e00bce769c88c62982eb46ca85e19b5c52824933db0031f1656",
+    "newSha256": "c90c6574118a64081f7fbf31daef33c6e3fedaa028d7373acda6b5a1bab44c1d"
+  },
+  {
+    "path": "rvas.json",
+    "oldSha256": null,
+    "newSha256": "1f7e2b4313e2e8583d342446690b74f4ed996315ac50cf5ecef0f6a7520045d8"
+  },
+  {
+    "path": "version.txt",
+    "oldSha256": null,
+    "newSha256": "fd26ca3fa7d24c6a9f19331a4146b9c2d3cb347ed2176cd6fd86ba040d1befb1"
+  }
+]

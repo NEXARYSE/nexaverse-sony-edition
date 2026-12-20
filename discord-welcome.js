@@ -44,6 +44,8 @@
     const wasDenied = lastAccess && lastAccess !== 'member';
     lastAccess = access?.status || '';
     const locked = !account || !state.entered || !allowed;
+    root.querySelector('h1').textContent = account ? 'sign in or out' : 'Welcome to NEXAVERSE';
+    root.querySelector('.nexa-welcome-subtitle').textContent = account ? 'Choose your profile' : 'Link your account to get started';
     const wasHidden = root.hidden;
     root.hidden = !locked;
     for (const el of background) el.inert = locked ? true : inertBefore.get(el);
@@ -58,13 +60,15 @@
     accessActions.hidden = !account || allowed;
     if (account && !allowed) {
       const until = access?.until ? ' Access resumes '+new Date(access.until).toLocaleString()+'.' : '';
-      say((access?.message || 'Discord server membership must be verified to continue.')+until,true);
+      say((access?.message || 'Discord account must be linked to continue.')+until,true);
     } else if ((message.dataset.error !== 'true' || wasDenied) && !connecting && !entering) say(account
-      ? 'Select your Discord profile to continue.'
-      : 'Link Discord and join the NEXAVERSE server to use the launcher.');
+      ? 'Select your profile to continue.'
+      : 'Link Discord to use the launcher.');
     name.textContent = account?.name || account?.username || '';
     profile.setAttribute('aria-label', account ? 'Continue as ' + name.textContent : 'Select your Discord profile');
-    const signature = account ? account.id + ':' + (account.avatar || '') : '';
+    const portrait='';
+    const signature = account ? account.id + ':' + (portrait || account.avatar || '') : '';
+    avatar.classList.toggle('has-character',Boolean(portrait));
     if (avatar.dataset.account !== signature) {
       avatar.dataset.account = signature;
       avatar.replaceChildren();
@@ -72,16 +76,18 @@
       initial.className = 'nexa-welcome-initial';
       initial.textContent = Array.from(name.textContent || 'N')[0];
       avatar.append(initial);
-      if (account?.avatar && /^https:\/\/cdn\.discordapp\.com\/avatars\//.test(account.avatar)) {
+      if (portrait || (account?.avatar && /^https:\/\/cdn\.discordapp\.com\/avatars\//.test(account.avatar))) {
         initial.hidden = true;
         const image = document.createElement('img');
         image.alt = '';
-        image.src = account.avatar;
+        image.src = portrait || account.avatar;
         image.addEventListener('load', () => { initial.hidden = true; });
         image.addEventListener('error', () => {image.remove(); initial.hidden = false;});
         avatar.append(image);
+        if(portrait) window.NexaAvatar?.mountPreview(avatar,window.NexaAvatar.load(account.id));
       }
     }
+    if(!locked){const live=avatar.querySelector('.nexa-avatar-live-preview');if(live){live.remove();avatar.dataset.account='';}}
     if (locked && (!wasHidden && !root.contains(document.activeElement) || wasHidden)) focusEntry();
     animate();
   }
@@ -151,6 +157,7 @@
     event.preventDefault(); event.stopImmediatePropagation();
     if (type === 'focusin') focusEntry();
   }, true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{avatar.dataset.account='';refresh()},{once:true});
   if (api.onDiscordState) api.onDiscordState(() => refresh());
   window.addEventListener('focus', refresh);
   setInterval(() => { if (!entering) refresh(); }, 15000);
@@ -197,9 +204,11 @@
     }
     if (!frame) frame = requestAnimationFrame(tick);
   }
+  window.addEventListener('nexa-avatar-service-ready',()=>{if(!root.hidden&&account&&!avatar.querySelector('.nexa-avatar-live-preview')){avatar.dataset.account='';refresh()}});
   window.addEventListener('resize', resize);
   document.addEventListener('visibilitychange', animate);
   motion.addEventListener('change', () => {paint(0); animate();});
   resize();
   api.lockDiscordProfile().then(show).catch(() => {show(null); say('Could not check your Discord account. Please retry.', true);});
 })();
+

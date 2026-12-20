@@ -6,6 +6,9 @@ const {createHash} = require('node:crypto');
 const {readTitleId} = require('./second-son-runtime.cjs');
 
 const titles = new Map([
+  ['goldeneye-007-reloaded', new Set(['BLES01292'])],
+  ['infamous-festival-of-blood', new Set(['NPEA00322'])],
+  ['nba-live-10', new Set(['BLES00637'])],
   ['infamous', new Set(['BCUS98119', 'BCES00220', 'BCJS30035', 'NPUA80026', 'NPEA00376'])],
   ['infamous-2', new Set(['BCUS98125', 'BCES00900', 'BCJS30054', 'NPUA80698', 'NPEA00375'])],
   ['the-sly-collection', new Set(['BCUS98246', 'BCES00968', 'BCJS30061'])],

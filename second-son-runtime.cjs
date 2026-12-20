@@ -2,6 +2,8 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 
 const GAMES = new Map([
+  ['titanfall-2', { label: 'Titanfall 2', titleIds: new Set(['CUSA04013']) }],
+  ['gran-turismo-sport', { label: 'Gran Turismo Sport', titleIds: new Set(['CUSA02168']) }],
   ['infamous-second-son', { label: 'inFAMOUS Second Son', titleIds: new Set(['CUSA00004', 'CUSA00223']), titlePattern: /inFAMOUS\s+Second\s+Son/i }],
   ['infamous-first-light', { label: 'inFAMOUS First Light', acceptAnyPs4Title: true }],
   ['killzone-shadow-fall', { label: 'Killzone: Shadow Fall', titleIds: new Set(['CUSA00002', 'CUSA00129']), titlePattern: /Killzone\s*:\s*Shadow\s+Fall/i }],
